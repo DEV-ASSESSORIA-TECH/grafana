@@ -27,6 +27,60 @@
             "type": "dashboard"
           }
         }
+      },
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "prometheus"
+            },
+            "spec": {
+              "expr": "(8 * sum(rate(windows_net_bytes_sent_total{job=\"integrations/windows\",instance=\"$server\"}[2m])) > 20000000) and on() (sum(increase(mysql_global_status_commands_total{job=\"integrations/mysql\",instance=\"$server\",command=\"show_create_table\"}[15m])) > 20)",
+              "interval": "60s",
+              "refId": "Anno"
+            }
+          },
+          "enable": true,
+          "hide": false,
+          "iconColor": "red",
+          "name": "Dump pela rede",
+          "legacyOptions": {
+            "titleFormat": "Dump do banco pela rede",
+            "textFormat": "Cópia completa das tabelas (SHOW CREATE TABLE de cada tabela, típico do mysqldump) com o servidor enviando mais de 20 Mbps. Em MyISAM cada tabela fica travada enquanto é enviada: consultas na fila de lock e lentidão nos clientes.",
+            "useValueForTime": false
+          }
+        }
+      },
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "prometheus"
+            },
+            "spec": {
+              "expr": "(sum(rate(mysql_global_status_commands_total{job=\"integrations/mysql\",instance=\"$server\",command=\"show_create_table\"}[5m])) > 0.1) unless on() (max_over_time((8 * sum(rate(windows_net_bytes_sent_total{job=\"integrations/windows\",instance=\"$server\"}[2m])))[10m:1m]) > 20000000)",
+              "interval": "60s",
+              "refId": "Anno"
+            }
+          },
+          "enable": true,
+          "hide": false,
+          "iconColor": "blue",
+          "name": "Dump local",
+          "legacyOptions": {
+            "titleFormat": "Dump do banco local (sem tráfego de rede)",
+            "textFormat": "Cópia completa das tabelas feita no próprio servidor (backup local). Em MyISAM cada tabela fica travada enquanto é lida.",
+            "useValueForTime": false
+          }
+        }
       }
     ],
     "cursorSync": "Crosshair",
